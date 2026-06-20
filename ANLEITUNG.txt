@@ -1,0 +1,58 @@
+KINDERANÄSTHESIE RECHNER – OFFLINE-VERSION
+==========================================
+
+Diese Version lädt NICHTS mehr aus dem Internet (Schrift = iPhone-System­schrift
+San Francisco). Nach einmaligem Online-Start läuft sie komplett offline.
+
+Inhalt des Pakets
+-----------------
+  index.html      → die App selbst
+  manifest.json   → App-Name, Icon, Vollbild-Modus
+  sw.js           → Service Worker (sorgt fürs Offline-Funktionieren)
+  icon-180.png    → Home-Bildschirm-Icon (iPhone)
+  icon-192.png    → Icon
+  icon-512.png    → Icon
+  ANLEITUNG.txt   → diese Datei
+
+WICHTIG: Alle Dateien gehören in DASSELBE Verzeichnis und müssen zusammen
+hochgeladen werden. index.html darf nicht umbenannt werden.
+
+
+WEG A – Echtes App-Icon + Offline (empfohlen, via GitHub Pages, kostenlos)
+--------------------------------------------------------------------------
+1. Auf github.com einloggen (Account ggf. kostenlos anlegen).
+2. Oben rechts „+“ → „New repository“.
+      Name z. B.: kinderanae
+      Sichtbarkeit: Public
+      → „Create repository“.
+3. „uploading an existing file“ anklicken (oder: Add file → Upload files).
+   ALLE Dateien aus diesem Paket per Drag & Drop hineinziehen → „Commit changes“.
+4. Reiter „Settings“ → links „Pages“.
+      Source: „Deploy from a branch“
+      Branch: „main“,  Ordner: „/ (root)“  → „Save“.
+5. Nach ca. 1 Minute erscheint die Adresse:
+      https://DEINNAME.github.io/kinderanae/
+6. Diese Adresse am iPhone in SAFARI öffnen (nicht Chrome).
+7. Teilen-Symbol (Viereck mit Pfeil) → „Zum Home-Bildschirm“ → „Hinzufügen“.
+8. Die App einmal bei bestehender Internetverbindung starten
+   (dabei lädt der Offline-Cache). Danach funktioniert sie OHNE Netz,
+   im Vollbild, mit eigenem Icon „KinderAnä“.
+
+   Tipp bei späteren Updates: in sw.js die Zeile
+       const CACHE = 'kinderanae-v1';
+   auf v2, v3 … erhöhen, neu hochladen, App einmal online öffnen.
+
+
+WEG B – Ohne Hosting, nur schnell lokal (offline, aber ohne Icon)
+-----------------------------------------------------------------
+1. Nur die Datei index.html per AirDrop ans iPhone senden
+   (oder in iCloud Drive ablegen).
+2. Am iPhone in der App „Dateien“ index.html antippen → sie öffnet in der
+   Vorschau und ist voll bedienbar, auch ohne Internet.
+   (Manifest/Icon/Offline-Cache sind hier inaktiv – das ist normal und
+   stört die Funktion nicht.)
+
+
+HINWEIS
+-------
+Klinische Angaben ohne Gewähr – alle Dosierungen vor Applikation prüfen.

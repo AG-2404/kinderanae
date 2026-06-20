@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KinderAnä">
+<meta name="theme-color" content="#0a1628">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Kinderanästhesie Rechner</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --bg: #0a1628;
+  --bg-card: #111d35;
+  --bg-card-alt: #162342;
+  --bg-input: #1a2a4a;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.25);
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --text: #e8ecf4;
+  --text-dim: #7a8ba8;
+  --text-unit: #5b7099;
+  --border: rgba(255,255,255,0.06);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.12);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.12);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.12);
+  --purple: #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.12);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10, 22, 40, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 14px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.header-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.header .subtitle {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+/* Weight Input */
+.weight-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+
+.weight-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.weight-bar label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding-left: 12px;
+  white-space: nowrap;
+}
+
+.weight-bar input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+  padding: 8px 4px;
+  min-width: 0;
+}
+
+.weight-bar input::placeholder { color: #3a4d6e; }
+
+.weight-bar .unit {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding-right: 14px;
+}
+
+.weight-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.weight-presets::-webkit-scrollbar { display:none; }
+
+.preset-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-dim);
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn:active, .preset-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Content */
+.content {
+  padding: 16px 16px calc(24px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Section Cards */
+.section {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.section:nth-child(1) { animation-delay: 0.05s; }
+.section:nth-child(2) { animation-delay: 0.1s; }
+.section:nth-child(3) { animation-delay: 0.15s; }
+.section:nth-child(4) { animation-delay: 0.2s; }
+.section:nth-child(5) { animation-delay: 0.25s; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.section-header .icon {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.section-header .title {
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.section-header .chevron {
+  color: var(--text-dim);
+  font-size: 18px;
+  transition: transform 0.25s;
+}
+
+.section.open .chevron { transform: rotate(180deg); }
+
+.section-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.section.open .section-body {
+  max-height: 1200px;
+}
+
+/* Drug rows */
+.drug-list {
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drug-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-card-alt);
+  border-radius: var(--radius-sm);
+  gap: 8px;
+}
+
+.drug-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.drug-name .dose-info {
+  display: block;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 400;
+  margin-top: 1px;
+}
+
+.drug-value {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.drug-unit {
+  font-size: 12px;
+  color: var(--text-unit);
+  font-weight: 500;
+  min-width: 24px;
+  text-align: left;
+}
+
+/* Range values */
+.drug-range {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.drug-range .sep { color: var(--text-dim); font-weight: 400; margin: 0 2px; }
+
+/* Perfusor Table */
+.perf-table {
+  padding: 0 14px 14px;
+}
+
+.perf-grid {
+  display: grid;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.perf-grid.cols3 {
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+}
+
+.perf-cell {
+  padding: 9px 8px;
+  font-size: 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.perf-cell:last-child { border-right: none; }
+
+.perf-cell.head {
+  background: var(--bg-input);
+  font-weight: 600;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.perf-cell.label {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-dim);
+  background: var(--bg-card-alt);
+  padding-left: 10px;
+}
+
+.perf-cell.val {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg-card-alt);
+}
+
+.perf-grid > :nth-last-child(-n+4) { border-bottom: none; }
+
+/* Section color theming */
+.s-blue .section-header .icon { background: var(--accent-soft); }
+.s-green .section-header .icon { background: var(--green-soft); }
+.s-amber .section-header .icon { background: var(--amber-soft); }
+.s-red .section-header .icon { background: var(--red-soft); }
+.s-purple .section-header .icon { background: var(--purple-soft); }
+
+.s-blue .drug-value { color: var(--accent); }
+.s-green .drug-value, .s-green .drug-range { color: var(--green); }
+.s-amber .drug-value, .s-amber .perf-cell.val { color: var(--amber); }
+.s-red .drug-value, .s-red .drug-range { color: var(--red); }
+.s-purple .drug-value, .s-purple .drug-range { color: var(--purple); }
+
+/* No weight state */
+.no-weight {
+  text-align: center;
+  padding: 20px 14px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 8px 16px 24px;
+  font-size: 11px;
+  color: #3a4d6e;
+  line-height: 1.5;
+}
+
+.footer strong { color: var(--text-dim); font-weight: 600; }
+
+/* Propofol perfusor special */
+.propofol-row {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.propofol-card {
+  flex: 1;
+  background: var(--bg-card-alt);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.propofol-card .pct {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.propofol-card .val {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.propofol-card .unit {
+  font-size: 11px;
+  color: var(--text-unit);
+  margin-top: 2px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-icon">💉</div>
+    <div>
+      <h1>Kinderanästhesie</h1>
+      <div class="subtitle">Dosierungsrechner</div>
+    </div>
+  </div>
+  <div class="weight-bar" id="weightBar">
+    <label>Gewicht</label>
+    <input type="number" id="weightInput" inputmode="decimal" pattern="[0-9]*" placeholder="0" min="0.5" max="120" step="0.5" autocomplete="off">
+    <span class="unit">kg</span>
+  </div>
+  <div class="weight-presets" id="presets"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="footer">
+  <strong>⚠ Klinische Angaben ohne Gewähr</strong><br>
+  Alle Dosierungen vor Applikation prüfen.
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const weightInput = $('weightInput');
+const content = $('content');
+const presets = $('presets');
+
+// Preset weights
+const presetWeights = [3, 5, 8, 10, 15, 20, 25, 30, 40, 50, 60, 70];
+presetWeights.forEach(w => {
+  const btn = document.createElement('button');
+  btn.className = 'preset-btn';
+  btn.textContent = w + ' kg';
+  btn.addEventListener('click', () => {
+    weightInput.value = w;
+    weightInput.dispatchEvent(new Event('input'));
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+  presets.appendChild(btn);
+});
+
+function round(val, dec = 1) {
+  if (val === 0) return '0';
+  if (val < 0.1) return val.toFixed(3);
+  if (val < 1) return val.toFixed(2);
+  if (val < 10) return val.toFixed(dec);
+  if (val < 100) return val.toFixed(1);
+  return Math.round(val).toString();
+}
+
+function renderDrug(name, doseInfo, value, unit) {
+  return `<div class="drug-row">
+    <div class="drug-name">${name}<span class="dose-info">${doseInfo}</span></div>
+    <div class="drug-value">${round(value)}</div>
+    <div class="drug-unit">${unit}</div>
+  </div>`;
+}
+
+function renderRange(name, doseInfo, low, high, unit) {
+  return `<div class="drug-row">
+    <div class="drug-name">${name}<span class="dose-info">${doseInfo}</span></div>
+    <div class="drug-range">${round(low)}<span class="sep">–</span>${round(high)}</div>
+    <div class="drug-unit">${unit}</div>
+  </div>`;
+}
+
+function renderInfo(name, doseInfo, value, unit) {
+  return `<div class="drug-row">
+    <div class="drug-name">${name}<span class="dose-info">${doseInfo}</span></div>
+    <div class="drug-value">${value}</div>
+    <div class="drug-unit">${unit}</div>
+  </div>`;
+}
+
+function lamaSize(w) {
+  if (w < 5)  return '1';
+  if (w < 10) return '1,5';
+  if (w < 20) return '2';
+  if (w < 30) return '2,5';
+  if (w < 50) return '3';
+  if (w < 70) return '4';
+  if (w < 100) return '5';
+  return '6';
+}
+
+function render() {
+  const w = parseFloat(weightInput.value);
+  
+  if (!w || w <= 0) {
+    content.innerHTML = `
+      <div class="section open s-blue" style="animation:none">
+        <div class="no-weight">Gewicht eingeben, um Dosierungen zu berechnen</div>
+      </div>`;
+    return;
+  }
+
+  // Update preset highlight
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === w);
+  });
+
+  const sections = [];
+
+  // 1 - Narkoseeinleitung
+  sections.push(`
+    <div class="section open s-blue">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">🫁</div>
+        <div class="title">Narkoseeinleitung</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="drug-list">
+          ${renderRange('Propofol', '3–6 mg/kg', w * 3, w * 6, 'mg')}
+          ${renderDrug('Fentanyl', '2 µg/kg', w * 2, 'µg')}
+          ${renderDrug('Rapifen', '20 µg/kg', w * 20, 'µg')}
+          ${renderRange('Rocuronium', '0,3–0,5 mg/kg', w * 0.3, w * 0.5, 'mg')}
+          ${renderDrug('Mivacurium', '0,2 mg/kg', w * 0.2, 'mg')}
+        </div>
+      </div>
+    </div>`);
+
+  // 2 - Ultiva-Perfusor
+  const rates = [0.1, 0.2, 0.3, 0.4, 0.5];
+  const concs = [
+    { label: '1mg/50ml', divisor: 20 },
+    { label: '2mg/50ml', divisor: 40 },
+    { label: '5mg/50ml', divisor: 100 }
+  ];
+
+  let perfRows = '';
+  rates.forEach(rate => {
+    perfRows += `<div class="perf-cell label">${rate.toFixed(1)} µg/kg/min</div>`;
+    concs.forEach(c => {
+      perfRows += `<div class="perf-cell val">${round(w * rate * 60 / c.divisor)}</div>`;
+    });
+  });
+
+  sections.push(`
+    <div class="section open s-amber">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">⏱</div>
+        <div class="title">Ultiva-Perfusor</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="perf-table">
+          <div class="perf-grid cols3">
+            <div class="perf-cell head">ml/h</div>
+            ${concs.map(c => `<div class="perf-cell head">${c.label}</div>`).join('')}
+            ${perfRows}
+          </div>
+        </div>
+      </div>
+    </div>`);
+
+  // 3 - Propofol-Perfusor
+  sections.push(`
+    <div class="section open s-green">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">💧</div>
+        <div class="title">Propofol-Perfusor</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="propofol-row">
+          <div class="propofol-card">
+            <div class="pct">1% (10 mg/ml)</div>
+            <div class="val" style="color:var(--green)">${round(w)}</div>
+            <div class="unit">ml/h</div>
+          </div>
+          <div class="propofol-card">
+            <div class="pct">2% (20 mg/ml)</div>
+            <div class="val" style="color:var(--green)">${round(w / 2)}</div>
+            <div class="unit">ml/h</div>
+          </div>
+        </div>
+        <div class="drug-list">
+          <div class="drug-row" style="opacity:0.7">
+            <div class="drug-name" style="font-size:11px;color:var(--text-dim)">Basis: 10 mg/kg/h</div>
+          </div>
+        </div>
+      </div>
+    </div>`);
+
+  // 4 - Antiemetika
+  sections.push(`
+    <div class="section open s-purple">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">🛡</div>
+        <div class="title">Antiemetika</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="drug-list">
+          ${renderRange('Dexamethason', '0,1–0,5 mg/kg', w * 0.1, w * 0.5, 'mg')}
+          ${renderDrug('Ondansetron', '0,1 mg/kg', w * 0.1, 'mg')}
+        </div>
+      </div>
+    </div>`);
+
+  // 5 - Analgetika / Postoperativ
+  const nureflexPerDay20 = w * 20;
+  const nureflexPerDay30 = w * 30;
+  const einzeldosisLow = nureflexPerDay20 / 20 / 3;
+  const einzeldosisHigh = nureflexPerDay30 / 20 / 3;
+
+  sections.push(`
+    <div class="section open s-red">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">💊</div>
+        <div class="title">Analgetika &amp; Postoperativ</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="drug-list">
+          ${renderRange('Piritramid', '0,1–0,2 mg/kg', w * 0.1, w * 0.2, 'mg')}
+          ${renderDrug('Diclofenac', '1 mg/kg', w * 1, 'mg')}
+          ${renderRange('Novalgin', '10–20 mg/kg', w * 10, w * 20, 'mg')}
+          ${renderDrug('Paracetamol', '15 mg/kg', w * 15, 'mg')}
+          ${renderRange('Ketanest', '1–2 mg/kg', w * 1, w * 2, 'mg')}
+          ${renderRange('Clonidin', '1–2 µg/kg', w, w * 2, 'µg')}
+          ${renderDrug('Ibuprofen', '10 mg/kg', w * 10, 'mg')}
+          ${renderRange('Nureflex Saft (TAGESDOSIS)', '20–30 mg/kg/Tag', nureflexPerDay20, nureflexPerDay30, 'mg')}
+          ${renderRange('&nbsp;&nbsp;↳ Einzeldosis', '3× tägl., Saft 20 mg/ml', einzeldosisLow, einzeldosisHigh, 'ml')}
+        </div>
+      </div>
+    </div>`);
+
+  // 6 - Notfall
+  sections.push(`
+    <div class="section open s-red">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">🚨</div>
+        <div class="title">Notfall</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="drug-list">
+          ${renderRange('Atropin', '0,01–0,02 mg/kg', w * 0.01, w * 0.02, 'mg')}
+          ${renderDrug('Adrenalin', '0,1 ml/kg · 1:10.000', w * 0.1, 'ml')}
+          <div class="drug-row" style="opacity:0.7">
+            <div class="drug-name" style="font-size:11px;color:var(--text-dim)">Adrenalin = 10 µg/kg (1 ml = 0,1 mg) → ${round(w * 0.01)} mg</div>
+          </div>
+        </div>
+      </div>
+    </div>`);
+
+  // 7 - Adjuvantien
+  sections.push(`
+    <div class="section open s-amber">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">🧪</div>
+        <div class="title">Adjuvantien</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="drug-list">
+          ${renderDrug('Robinul', '3 µg/kg', w * 3, 'µg')}
+          ${renderDrug('Theophyllin', '4 mg/kg', w * 4, 'mg')}
+        </div>
+      </div>
+    </div>`);
+
+  // 8 - Atemweg
+  sections.push(`
+    <div class="section open s-purple">
+      <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="icon">🌬</div>
+        <div class="title">Atemweg</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="drug-list">
+          ${renderInfo('Larynxmaske', 'Größe (gewichtsbasiert)', lamaSize(w), '')}
+          <div class="drug-row" style="opacity:0.7">
+            <div class="drug-name" style="font-size:11px;color:var(--text-dim);line-height:1.6">
+              Tubus ungeblockt: (Alter/4) + 4<br>
+              Tubus geblockt: (Alter/4) + 3,5<br>
+              Tubuslänge oral: (Alter/2) + 12 cm
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`);
+
+  content.innerHTML = sections.join('');
+}
+
+weightInput.addEventListener('input', render);
+render();
+
+// Focus animation
+weightInput.addEventListener('focus', () => {
+  weightInput.select();
+});
+
+// PWA install hint
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
